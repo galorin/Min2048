@@ -52,6 +52,7 @@ private:
   [[nodiscard]] auto has_valid_moves() const -> bool;
   [[nodiscard]] auto shift(Direction dir) -> bool;
   auto slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t>;
+  void reset();
 
 public:
   Grid(const Grid &) = default;
@@ -59,7 +60,9 @@ public:
   auto operator=(const Grid &) -> Grid & = default;
   auto operator=(Grid &&) -> Grid & = default;
   Grid(int width, int height)
-      : width_(width), height_(height), cells_(static_cast<size_t>(width * height), 0) {}
+      : width_(width), height_(height), cells_(static_cast<size_t>(width * height), 0) {
+    reset();
+  }
   ~Grid() = default;
 
   // C++23 multi-dimensional subscript: non-const for read/write
@@ -82,6 +85,16 @@ public:
   [[nodiscard]] auto moves() const noexcept -> uint32_t { return moves_; }
   [[nodiscard]] auto state() const noexcept -> GameState { return state_; }
 };
+
+void Grid::reset() {
+  std::ranges::fill(cells_, 0);
+  score_ = 0;
+  moves_ = 0;
+  state_ = GameState::Playing;
+  // Clear undo history / charges / highest_tile_achieved_ here too
+  spawn_tile();
+  spawn_tile();
+}
 
 auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
   const auto original_size = line.size();
@@ -216,6 +229,7 @@ void render(const Grid &grid) {
   // Clear screen and home cursor using std::print
   print("\033[2J\033[H");
   println("=== MIN2048 CLI ({}x{}) ===\n", grid.width(), grid.height());
+  println("Undo count ; {}", 0);
 
   for (int grid_y = 0; grid_y < grid.height(); ++grid_y) {
     for (int grid_x = 0; grid_x < grid.width(); ++grid_x) {
@@ -258,11 +272,6 @@ auto main() -> int {
 
   Grid board(width, height);
 
-  // Seed a couple of initial 2s manually for testing view
-  board[0, 0] = 2;
-  board[3, 2] = 4;
-  board[2, 0] = 2;
-
   char input = '\0';
   while (true) {
     render(board);
@@ -276,43 +285,34 @@ auto main() -> int {
     switch (input) {
     case 'w':
     case 'W':
-      std::cout << "Moving Up...\n";
       if (board.step(Direction::Up)) {
         render(board);
       }
       break;
     case 'a':
     case 'A':
-      std::cout << "Moving Left...\n";
       if (board.step(Direction::Left)) {
         render(board);
       }
       break;
     case 's':
     case 'S':
-      std::cout << "Moving Down...\n";
       if (board.step(Direction::Down)) {
         render(board);
       }
       break;
     case 'd':
     case 'D':
-      std::cout << "Moving Right...\n";
       if (board.step(Direction::Right)) {
         render(board);
       }
       break;
     case 'u':
     case 'U':
-      std::cout << "Undoing...\n";
       break;
     default:
-      std::cout << "Invalid input. Use W/A/S/D or Q.\n";
       break;
     }
-
-    // Small pause so you can read feedback if needed
-    // (Or just loop right back)
   }
 
   return 0;
