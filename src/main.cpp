@@ -1,9 +1,11 @@
 // #include <algorithm>
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
 // #include <string>
+#include <iterator>
 #include <print>
 // #include <utility>
 // #include <algorithm>
@@ -24,14 +26,10 @@ enum class Direction : std::uint8_t {
 };
 
 enum class GameState : std::uint8_t {
-  Playing,
-  GameOver,
+  Playing,      // Valid moves left
+  NoValidMoves, // No moves left, but undo available
+  GameOver,     // no valid moves and no undo available
 };
-
-// struct SlideResult {
-//   std::vector<uint16_t> line_;
-//   uint32_t points_earned_{0};
-// };
 
 class Grid {
 private:
@@ -42,6 +40,8 @@ private:
 
   uint32_t score_{0};
   uint32_t moves_{0};
+  uint16_t undos_{0};
+  uint16_t max_factor_{2};
   GameState state_{GameState::Playing};
 
   [[nodiscard]] constexpr auto index(int gridX, int gridY) const -> int {
@@ -53,6 +53,7 @@ private:
   [[nodiscard]] auto shift(Direction dir) -> bool;
   auto slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t>;
   void reset();
+  void addUndo();
 
 public:
   Grid(const Grid &) = default;
@@ -84,6 +85,8 @@ public:
   [[nodiscard]] auto score() const noexcept -> uint32_t { return score_; }
   [[nodiscard]] auto moves() const noexcept -> uint32_t { return moves_; }
   [[nodiscard]] auto state() const noexcept -> GameState { return state_; }
+  auto undo_count() const -> uint16_t { return undos_; }
+  auto undo() -> bool;
 };
 
 void Grid::reset() {
@@ -94,6 +97,10 @@ void Grid::reset() {
   // Clear undo history / charges / highest_tile_achieved_ here too
   spawn_tile();
   spawn_tile();
+  addUndo();
+}
+void Grid::addUndo() {
+  std::ranges::copy(cells_, std::back_inserter(undo_));
 }
 
 auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
@@ -158,6 +165,7 @@ auto Grid::spawn_tile() -> bool {
 
 auto Grid::shift(Direction dir) -> bool {
   bool changed = false;
+  auto prev_grid = cells_;
 
   const bool is_horizontal = (dir == Direction::Left || dir == Direction::Right);
   const int num_lines = is_horizontal ? height_ : width_;
@@ -199,8 +207,15 @@ auto Grid::shift(Direction dir) -> bool {
       if ((*this)[x_in, y_in] != new_val) {
         (*this)[x_in, y_in] = new_val;
         changed = true;
+        if (new_val > max_factor_) {
+          max_factor_ = std::max(max_factor_, new_val);
+          undos_++;
+        }
       }
     }
+  }
+  if (changed) {
+    undo_ = std::move(prev_grid);
   }
   return changed;
 }
@@ -217,11 +232,23 @@ auto Grid::step(Direction dir) -> bool {
   ++moves_;
   spawn_tile();
 
-  if (!has_valid_moves()) {
+  if (!has_valid_moves() && undos_ == 0) {
     state_ = GameState::GameOver;
   }
 
   return true;
+}
+
+auto Grid::undo() -> bool {
+  bool to_return{false};
+  if (undo_ != cells_) {
+    if (0 < undos_) {
+      cells_ = undo_;
+      undos_--;
+      to_return = true;
+    }
+  }
+  return to_return;
 }
 
 // Simple ANSI terminal renderer
@@ -229,7 +256,7 @@ void render(const Grid &grid) {
   // Clear screen and home cursor using std::print
   print("\033[2J\033[H");
   println("=== MIN2048 CLI ({}x{}) ===\n", grid.width(), grid.height());
-  println("Undo count ; {}", 0);
+  println("Undo count ; {}", grid.undo_count());
 
   for (int grid_y = 0; grid_y < grid.height(); ++grid_y) {
     for (int grid_x = 0; grid_x < grid.width(); ++grid_x) {
@@ -309,6 +336,9 @@ auto main() -> int {
       break;
     case 'u':
     case 'U':
+      if (board.undo()) {
+        render(board);
+      }
       break;
     default:
       break;

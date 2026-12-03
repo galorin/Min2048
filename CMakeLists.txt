@@ -10,12 +10,12 @@ set(EXECUTABLE_OUTPUT_PATH "../bin")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # List your engine sources here
-add_executable(min2048
+add_executable(Min2048
     src/main.cpp
 #    src/grid.cpp
 )
 
-target_compile_options(min2048 PRIVATE
+target_compile_options(Min2048 PRIVATE
     -g
     -Wall
     -Wextra
