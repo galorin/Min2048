@@ -47,7 +47,7 @@ add_library(min2048_core STATIC
     src/grid.cpp
 )
 target_include_directories(min2048_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_link_libraries(min2048_core PUBLIC project_options)
 
