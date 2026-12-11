@@ -47,15 +47,7 @@ void render(const Grid &grid) {
   print("Action > ");
 }
 
-auto main() -> int {
-  // doTests();
-  //  Let's start with a classic 4x4 or a 3x5 rectangle to test the layout
-  int width = 4;
-  int height = 4;
-
-  Grid board(width, height);
-
-  char input = '\0';
+void process_input(Grid &board, char &input) {
   while (true) {
     render(board);
     std::cin >> input;
@@ -100,6 +92,18 @@ auto main() -> int {
       break;
     }
   }
+}
+auto main() -> int {
+  // doTests();
+  //  Let's start with a classic 4x4 or a 3x5 rectangle to test the layout
+  int width = 4;
+  int height = 4;
+
+  Grid board(width, height);
+
+  char input = '\0';
+
+  process_input(board, input);
 
   return 0;
 }
