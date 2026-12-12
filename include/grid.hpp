@@ -19,12 +19,18 @@ enum class GameState : std::uint8_t {
   GameOver,     // no valid moves and no undo available
 };
 
+struct Undo {
+  std::vector<uint16_t> undo_grid_;
+  uint32_t score_{0};
+  uint32_t moves_{0};
+};
+
 class Grid {
 private:
   int width_;
   int height_;
   std::vector<uint16_t> cells_;
-  std::vector<uint16_t> undo_;
+  Undo undo_;
 
   uint32_t score_{0};
   uint32_t moves_{0};

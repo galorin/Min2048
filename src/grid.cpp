@@ -1,4 +1,5 @@
 // grid cpp file
+
 #include "../include/grid.hpp"
 #include <ranges>
 #include <utility>
@@ -14,7 +15,7 @@ void Grid::reset() {
   addUndo();
 }
 void Grid::addUndo() {
-  std::ranges::copy(cells_, std::back_inserter(undo_));
+  std::ranges::copy(cells_, std::back_inserter(undo_.undo_grid_));
 }
 
 auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
@@ -79,7 +80,11 @@ auto Grid::spawn_tile() -> bool {
 
 auto Grid::shift(Direction dir) -> bool {
   bool changed = false;
-  auto prev_grid = cells_;
+  Undo tempundo;
+  tempundo.undo_grid_ = cells_;
+  tempundo.moves_ = moves_;
+  tempundo.score_ = score_;
+  // auto prev_grid = cells_;
 
   const bool is_horizontal = (dir == Direction::Left || dir == Direction::Right);
   const int num_lines = is_horizontal ? height_ : width_;
@@ -129,8 +134,9 @@ auto Grid::shift(Direction dir) -> bool {
     }
   }
   if (changed) {
-    undo_ = std::move(prev_grid);
+    undo_ = std::move(tempundo);
   }
+
   return changed;
 }
 
@@ -155,10 +161,12 @@ auto Grid::step(Direction dir) -> bool {
 
 auto Grid::undo() -> bool {
   bool to_return{false};
-  if (undo_ != cells_) {
+  if (undo_.undo_grid_ != cells_) {
     if (0 < undos_) {
-      cells_ = undo_;
+      cells_ = undo_.undo_grid_;
       undos_--;
+      score_ = undo_.score_;
+      moves_ = undo_.moves_;
       to_return = true;
     }
   }
