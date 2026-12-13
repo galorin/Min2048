@@ -27,8 +27,21 @@ void render(const Grid &grid) {
       if (grid.width() - 1 == grid_x) {
         switch (grid_y) {
         case 0:
-          grid.state() == GameState::Playing ? print(" Game On") : print("Game Over");
-          continue;
+          switch (grid.state()) {
+
+          case GameState::Playing:
+            print(" Game On");
+            continue;
+          case GameState::NoValidMoves:
+            print(" Only undo");
+            continue;
+          case GameState::GameOver:
+            print(" Game Over");
+            continue;
+          default:
+            continue;
+          }
+
         case 1:
           print(" Score: {}", grid.score());
           continue;
@@ -43,8 +56,22 @@ void render(const Grid &grid) {
     std::print("\n\n");
   }
 
-  println("Controls: W (Up), A (Left), S (Down), D (Right), U (Undo), Q (Quit)");
-  print("Action > ");
+  switch (grid.state()) {
+  case GameState::Playing:
+    println("Controls: W (Up), A (Left), S (Down), D (Right), U (Undo), Q (Quit)");
+    print("Action > ");
+    break;
+  case GameState::NoValidMoves:
+    println("Controls: U (Undo), Q (Quit)");
+    print("Action > ");
+    break;
+  case GameState::GameOver:
+    println("Controls: Q (Quit)");
+    print("Action > ");
+    break;
+  default:
+    break;
+  }
 }
 
 void process_input(Grid &board, char &input) {

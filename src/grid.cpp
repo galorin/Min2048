@@ -128,7 +128,9 @@ auto Grid::shift(Direction dir) -> bool {
         changed = true;
         if (new_val > max_factor_) {
           max_factor_ = std::max(max_factor_, new_val);
-          undos_++;
+          if (undos_ < max_undos_) {
+            undos_++;
+          }
         }
       }
     }
@@ -152,8 +154,14 @@ auto Grid::step(Direction dir) -> bool {
   ++moves_;
   spawn_tile();
 
-  if (!has_valid_moves() && undos_ == 0) {
-    state_ = GameState::GameOver;
+  if (!has_valid_moves()) {
+    if (undos_ > 0) {
+      state_ = GameState::NoValidMoves;
+    } else {
+      state_ = GameState::GameOver;
+    }
+  } else {
+    state_ = GameState::Playing;
   }
 
   return true;

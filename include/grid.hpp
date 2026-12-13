@@ -34,7 +34,8 @@ private:
 
   uint32_t score_{0};
   uint32_t moves_{0};
-  uint16_t undos_{0};
+  uint8_t undos_{0};
+  uint8_t max_undos_{5};
   uint16_t max_factor_{2};
   GameState state_{GameState::Playing};
 

@@ -51,7 +51,7 @@ target_link_libraries(min2048_core PUBLIC
 
 # CLI executable
 add_executable(Min2048_cli
-    src/main.cpp
+    cli/cli.cpp
 )
 target_link_libraries(Min2048_cli PRIVATE
     min2048_core
