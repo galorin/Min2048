@@ -79,6 +79,7 @@ public:
   [[nodiscard]] auto width() const -> int { return width_; }
   [[nodiscard]] auto height() const -> int { return height_; }
   [[nodiscard]] auto score() const noexcept -> uint32_t { return score_; }
+  [[nodiscard]] auto finalscore() const noexcept -> uint32_t;
   [[nodiscard]] auto moves() const noexcept -> uint32_t { return moves_; }
   [[nodiscard]] auto state() const -> GameState;
   [[nodiscard]] auto undo_count() const -> uint16_t { return undos_; }

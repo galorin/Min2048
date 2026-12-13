@@ -1,6 +1,9 @@
 // grid cpp file
 
 #include "../include/grid.hpp"
+#include <algorithm>
+#include <cstdint>
+#include <functional>
 #include <ranges>
 #include <utility>
 
@@ -38,6 +41,14 @@ auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
   line.resize(original_size, 0);
 
   return line;
+}
+
+auto Grid::finalscore() const noexcept -> uint32_t {
+  uint32_t score = std::ranges::fold_left(cells_.begin(), cells_.end(), 0, std::plus<uint32_t>());
+  score -= std::ranges::max(cells_);
+  score += score_;
+
+  return score;
 }
 
 auto Grid::state() const -> GameState {
