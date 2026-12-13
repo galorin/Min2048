@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure and build Release
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+
+      - name: Stage and archive build
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          STAGE_DIR="min2048-${TAG}-linux-x86_64"
+          rm -rf "${STAGE_DIR}"
+          mkdir -p "${STAGE_DIR}"
+
+          cp build/Min2048_cli "${STAGE_DIR}/"
+          cp build/libmin2048_core.so* "${STAGE_DIR}/"
+
+          tar -czf "${STAGE_DIR}.tar.gz" "${STAGE_DIR}"
+          sha256sum "${STAGE_DIR}.tar.gz" > "${STAGE_DIR}.tar.gz.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            min2048-${{ github.ref_name }}-linux-x86_64.tar.gz
+            min2048-${{ github.ref_name }}-linux-x86_64.tar.gz.sha256
+          generate_release_notes: true
