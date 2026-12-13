@@ -13,10 +13,10 @@ option(ENABLE_COVERAGE "Enable LLVM source-based code coverage" OFF)
 
 # Shared warning flags for all project targets
 add_library(project_options INTERFACE)
+target_compile_features(project_options INTERFACE cxx_std_23)
 target_compile_options(project_options INTERFACE
-    -Wall
-    -Wextra
-    -Wpedantic
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
+    $<$<CXX_COMPILER_ID:MSVC,MSBuild>:/W4>
 )
 
 #if(ENABLE_SANITIZERS)
@@ -101,13 +101,6 @@ if(ENABLE_COVERAGE)
         message(FATAL_ERROR "ENABLE_COVERAGE requires Clang (use the 'coverage' preset)")
     endif()
 endif()
-
-
-target_compile_features(project_options INTERFACE cxx_std_23)
-target_compile_options(project_options INTERFACE
-    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4>
-)
 
 # Unit and property-based tests
 #include(CTest)
