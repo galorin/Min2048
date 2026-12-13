@@ -29,13 +29,6 @@ target_compile_options(project_options INTERFACE
 #    )
 #endif()
 
-add_library(project_options INTERFACE)
-target_compile_features(project_options INTERFACE cxx_std_23)
-target_compile_options(project_options INTERFACE
-    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4>
-)
-
 # Core engine library (zero UI dependencies)
 add_library(min2048_core SHARED
     src/grid.cpp
@@ -108,6 +101,13 @@ if(ENABLE_COVERAGE)
         message(FATAL_ERROR "ENABLE_COVERAGE requires Clang (use the 'coverage' preset)")
     endif()
 endif()
+
+
+target_compile_features(project_options INTERFACE cxx_std_23)
+target_compile_options(project_options INTERFACE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
+)
 
 # Unit and property-based tests
 #include(CTest)
