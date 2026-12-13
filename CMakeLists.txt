@@ -13,10 +13,10 @@ option(ENABLE_COVERAGE "Enable LLVM source-based code coverage" OFF)
 
 # Shared warning flags for all project targets
 add_library(project_options INTERFACE)
-target_compile_features(project_options INTERFACE cxx_std_23)
 target_compile_options(project_options INTERFACE
-    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
-    $<$<CXX_COMPILER_ID:MSVC,MSBuild>:/W4>
+    -Wall
+    -Wextra
+    -Wpedantic
 )
 
 #if(ENABLE_SANITIZERS)
@@ -28,6 +28,7 @@ target_compile_options(project_options INTERFACE
 #        -fsanitize=address,undefined
 #    )
 #endif()
+
 
 # Core engine library (zero UI dependencies)
 add_library(min2048_core SHARED
