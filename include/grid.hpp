@@ -17,6 +17,7 @@ enum class GameState : std::uint8_t {
   Playing,      // Valid moves left
   NoValidMoves, // No moves left, but undo available
   GameOver,     // no valid moves and no undo available
+  GameWon,      // Hit 2048, game won.
 };
 
 struct Undo {
@@ -35,7 +36,6 @@ private:
   uint32_t score_{0};
   uint32_t moves_{0};
   uint8_t undos_{0};
-  uint8_t max_undos_{5};
   uint16_t max_factor_{2};
   GameState state_{GameState::Playing};
 
@@ -48,7 +48,7 @@ private:
   [[nodiscard]] auto shift(Direction dir) -> bool;
   auto slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t>;
 
-  void addUndo();
+  // void addUndo();
 
 public:
   Grid(const Grid &) = default;
@@ -80,7 +80,7 @@ public:
   [[nodiscard]] auto height() const -> int { return height_; }
   [[nodiscard]] auto score() const noexcept -> uint32_t { return score_; }
   [[nodiscard]] auto moves() const noexcept -> uint32_t { return moves_; }
-  [[nodiscard]] auto state() const noexcept -> GameState { return state_; }
+  [[nodiscard]] auto state() const -> GameState;
   [[nodiscard]] auto undo_count() const -> uint16_t { return undos_; }
   [[nodiscard]] auto undo() -> bool;
 };

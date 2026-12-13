@@ -9,14 +9,16 @@ void Grid::reset() {
   score_ = 0;
   moves_ = 0;
   state_ = GameState::Playing;
-  // Clear undo history / charges / highest_tile_achieved_ here too
+  max_factor_ = 2;
   spawn_tile();
   spawn_tile();
-  addUndo();
+  // addUndo();
 }
-void Grid::addUndo() {
+/* void Grid::addUndo() {
   std::ranges::copy(cells_, std::back_inserter(undo_.undo_grid_));
-}
+  undo_.moves_ = moves_;
+  undo_.score_ = score_;
+} */
 
 auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
   const auto original_size = line.size();
@@ -36,6 +38,21 @@ auto Grid::slide_line(std::vector<uint16_t> line) -> std::vector<uint16_t> {
   line.resize(original_size, 0);
 
   return line;
+}
+
+auto Grid::state() const -> GameState {
+
+  if (undos_ == 0 && !has_valid_moves()) {
+    return GameState::GameOver;
+  }
+  if (undos_ > 0 && !has_valid_moves()) {
+    return GameState::NoValidMoves;
+  }
+  if (max_factor_ == 2048) {
+    return GameState::GameWon;
+  }
+
+  return GameState::Playing;
 }
 
 auto Grid::has_valid_moves() const -> bool {
@@ -128,9 +145,7 @@ auto Grid::shift(Direction dir) -> bool {
         changed = true;
         if (new_val > max_factor_) {
           max_factor_ = std::max(max_factor_, new_val);
-          if (undos_ < max_undos_) {
-            undos_++;
-          }
+          undos_++; // uncapped from 5, standard 2048 will only give 9 undos total
         }
       }
     }
@@ -151,26 +166,16 @@ auto Grid::step(Direction dir) -> bool {
     return false; // Invalid/no-op move doesn't increment moves_ or spawn
   }
 
-  ++moves_;
+  moves_++;
   spawn_tile();
-
-  if (!has_valid_moves()) {
-    if (undos_ > 0) {
-      state_ = GameState::NoValidMoves;
-    } else {
-      state_ = GameState::GameOver;
-    }
-  } else {
-    state_ = GameState::Playing;
-  }
 
   return true;
 }
 
 auto Grid::undo() -> bool {
   bool to_return{false};
-  if (undo_.undo_grid_ != cells_) {
-    if (0 < undos_) {
+  if (0 < undos_) {
+    if (undo_.undo_grid_ != cells_) {
       cells_ = undo_.undo_grid_;
       undos_--;
       score_ = undo_.score_;

@@ -12,7 +12,8 @@ void render(const Grid &grid) {
   // Clear screen and home cursor using std::print
   print("\033[2J\033[H");
   println("=== MIN2048 CLI ({}x{}) ===\n", grid.width(), grid.height());
-  println("Undo count ; {}", grid.undo_count());
+  // TODO:: If board size increases or max factor increases, calculate max undos.
+  println("Undo count : {} / 9 max", grid.undo_count());
 
   for (int grid_y = 0; grid_y < grid.height(); ++grid_y) {
     for (int grid_x = 0; grid_x < grid.width(); ++grid_x) {
